@@ -84,25 +84,37 @@ router.post("/recommend", async (req: Request, res: Response, next: NextFunction
       `{"summary":"One concise helpful paragraph explaining why these picks fit the user's project.","picks":[{"id":"<exact product id>","reason":"One short sentence explaining why this product matches."}]}`,
     ].join("\n");
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      env.geminiModel
-    )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+    const candidateModels = Array.from(
+      new Set([env.geminiModel, "gemini-3.5-flash-lite", "gemini-3.8-flash"])
+    );
 
-    const aiResponse = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
+    let aiResponse: globalThis.Response | null = null;
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
 
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text().catch(() => "");
-      console.error("[Gemini API Error]:", aiResponse.status, errorText);
+      const resAttempt = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (resAttempt.ok) {
+        aiResponse = resAttempt;
+        break;
+      }
+      const errText = await resAttempt.text().catch(() => "");
+      console.warn(`[Gemini API ${model}]:`, resAttempt.status, errText);
+    }
+
+    if (!aiResponse || !aiResponse.ok) {
       throw new AppError(
         "The AI recommendation service is temporarily unavailable. Please try again in a moment.",
         502,
