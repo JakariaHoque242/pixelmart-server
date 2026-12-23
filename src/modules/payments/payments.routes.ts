@@ -216,7 +216,6 @@ router.post("/checkout", verifyToken, async (req: Request, res: Response, next: 
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
       customer_email: req.user!.email,
       line_items: orderItems.map((item) => ({
         price_data: {
