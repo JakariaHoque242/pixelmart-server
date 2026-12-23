@@ -1,12 +1,19 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import multer from "multer";
 import { AppError } from "./error.middleware.js";
 
-export const PRIVATE_UPLOADS_DIR = path.resolve(process.cwd(), "private-uploads");
+export const PRIVATE_UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "pixelmart-private-uploads")
+  : path.resolve(process.cwd(), "private-uploads");
 
-if (!fs.existsSync(PRIVATE_UPLOADS_DIR)) {
-  fs.mkdirSync(PRIVATE_UPLOADS_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(PRIVATE_UPLOADS_DIR)) {
+    fs.mkdirSync(PRIVATE_UPLOADS_DIR, { recursive: true });
+  }
+} catch {
+  // Ignore on read-only environments until upload time
 }
 
 const ALLOWED_EXTENSIONS = new Set([
