@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.local
+private-uploads/
+*.log
+.DS_Store
+.vercel
