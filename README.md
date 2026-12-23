@@ -3,7 +3,7 @@
 Modular **Express 5 + TypeScript + MongoDB** backend for **PixelMart**, a multi-vendor digital product marketplace with Better Auth (MongoDB Adapter + JWT), Stripe Checkout verification, Gemini AI product recommendations, and role-based access control.
 
 ## Live API URL
-- Production: `https://pixelmart-server.vercel.app` (update after Vercel deployment)
+- Production: `https://pixelmart-server-jakaria3.vercel.app`
 - Health Check: `GET /api/health`
 
 ## Tech Stack & Packages
